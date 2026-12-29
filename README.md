@@ -1,6 +1,6 @@
 # Project Memory
 
-**1.12.3** · [下载插件](https://github.com/longye-888/project-memory/releases/tag/1.12.3) · [安装](#安装) · [使用指南](docs/usage.md) · [GPLv3](LICENSE)
+**1.12.4** · [下载插件](https://github.com/longye-888/project-memory/releases/tag/1.12.4) · [安装](#安装) · [使用指南](docs/usage.md) · [GPLv3](LICENSE)
 
 **换个 Codex 会话，说「继续」，接着上次的工作往下做。**
 
@@ -26,10 +26,10 @@ Project Memory 在你的 Git 项目里保存简短的本地交接记录。Codex 
 
 需要支持 `codex plugin` 的 Codex CLI、Git 和 Python 3.10 或更高版本。已在 Windows 上验证。其他平台可参考 [Bash 安装说明](docs/troubleshooting.md#bash-安装)，尚未实机验证。
 
-1. 从[发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.3)下载 `Project-Memory-1.12.3-GPLv3.zip` 和 `SHA256SUMS.txt`，[核对校验值](docs/troubleshooting.md#核对下载文件)后解压到固定位置。已有旧版请先看[迁移说明](docs/troubleshooting.md#升级与回退)。
+1. 从[发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.4)下载 `Project-Memory-1.12.4-GPLv3.zip` 和 `SHA256SUMS.txt`，[核对校验值](docs/troubleshooting.md#核对下载文件)后解压到固定位置。已有旧版请先看[迁移说明](docs/troubleshooting.md#升级与回退)。
 2. 选一种安装方式。同一份 Codex 配置只启用一个入口。
 
-**多个项目或长期维护**　推荐[按项目固定版本](docs/lifecycle.md#首次安装)。每个 Git 工作树可单独升级和回退。切换前试读当前数据，若旧版无法读取就会停止。升级引擎不会改动其他项目的版本或交接命令路径。
+**多个项目或长期维护**　推荐[按项目固定版本](docs/lifecycle.md#首次安装)。一次安装后，新项目使用本机推荐的正式版，已有项目保留原版。每个 Git 工作树可单独升级和回退。已装 1.12.3 固定入口可[直接添加新功能](docs/lifecycle.md#已有固定入口)。
 
 **所有项目跟随同一版本**　在解压后含 `README.md` 和 `plugin` 的目录打开 PowerShell，运行下面两条命令。第一条末尾的 `.` 代表当前目录。保留这个目录。此方式不提供项目级固定与回退。
 
@@ -42,13 +42,11 @@ codex plugin add project-memory@project-memory-local
 
 ## 第一次使用
 
-**开发分支试用**　已[登记初始化技能](docs/lifecycle.md#新项目一次确认)的用户，直接说「给这个项目启用长期记忆」，核对维护范围即可。新项目使用本机推荐的正式版，已有项目保留原版。已发布的 1.12.3 请按下方步骤操作。
+回到要维护的 Git 项目，新开 Codex 会话，告诉它。
 
-**回到你要维护的 Git 项目**，打开 Codex，试着这样说。
+> 给这个项目启用长期记忆。
 
-> 用 project-memory 只读评估这个项目，列出值得保留的内容，给我看只维护本地记忆的启用计划。先别写文件。
-
-核对项目和范围。确认无误后再回复「按这个计划启用，只维护本地记忆」。安装插件不会自动启用所有项目。
+确认项目和维护范围，例如「确认，只维护本地记忆，不修改项目文档」。已[登记初始化技能](docs/lifecycle.md#新项目一次确认)的工作环境会自动选好版本。安装不会自动启用所有项目，同一工作树也不用每次重新启用。
 
 完成一项任务后，试一次交接。
 

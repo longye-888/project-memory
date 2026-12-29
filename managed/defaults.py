@@ -12,6 +12,7 @@ from bundles import Blocked, Engine, encode, home, installed, plain, read, recor
 
 # 按发布方推荐顺序匹配运行文件。安装包仍须单独核验。
 RELEASES = {
+    "1.12.4": "524e092663947b50ef9f6dd2e1e795f925c15f59fe5baa5de82e9d6234595bda",
     "1.12.3": "6b4499ac82f88dff47f04938db556f8b4a8b36e1afb1d79165e56bca2077b935",
     "1.12.2": "92592157f31b179a68e01c5e880979861999340c95fbc1645780e39bf589d510",
 }

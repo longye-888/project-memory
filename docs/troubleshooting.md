@@ -4,10 +4,10 @@
 
 ## 核对下载文件
 
-从[同一发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.3)下载带版本号的 ZIP 和 `SHA256SUMS.txt`。在下载目录打开 PowerShell，比较以下两个命令显示的 SHA-256 值，大小写可以忽略。
+从[同一发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.4)下载带版本号的 ZIP 和 `SHA256SUMS.txt`。在下载目录打开 PowerShell，比较以下两个命令显示的 SHA-256 值，大小写可以忽略。
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath '.\Project-Memory-1.12.3-GPLv3.zip').Hash
+(Get-FileHash -Algorithm SHA256 -LiteralPath '.\Project-Memory-1.12.4-GPLv3.zip').Hash
 Get-Content -LiteralPath '.\SHA256SUMS.txt'
 ```
 
@@ -115,7 +115,7 @@ python -B -X utf8 "$scripts/handoff.py" resume --evidence
 3. 对硬编码脚本路径的岗位，由对应负责人核对 `pm.py status` 给出的固定入口和内容摘要，按原参数范围调整精确路径。核查启动提醒、可恢复与需复核的交接、禁止写入和项目记录摘要，完成后再恢复工作。
 4. 如果入口本身无法工作，停用固定入口，确认旧程序能读取最新数据后再恢复原安装和精确权限。记录不兼容时保留现状，改用经验证的兼容版本。不要用旧备份覆盖新数据。
 
-**已使用固定入口**　只对要更新的工作树做[升级或回退](lifecycle.md#升级与回退)，保持其他项目不变。
+**已使用固定入口**　只想让新项目用推荐版时，[导入新引擎并登记初始化技能](lifecycle.md#已有固定入口)即可。只对要换版的工作树做[升级或回退](lifecycle.md#升级与回退)，保持其他项目不变。
 
 **继续使用单版本**　先暂停共用同一配置的项目写入。保留旧安装源，移除旧插件。仅在市场未被其他插件共用时移除原市场，按新来源安装并重新核对权限和关键交接。所有项目将一起换版。
 
@@ -133,7 +133,7 @@ python -B -X utf8 "$scripts/handoff.py" disable
 
 固定入口请使用 `codex plugin remove project-memory@project-memory-stable`，确认不再需要对应市场后再运行 `codex plugin marketplace remove project-memory-stable`。卸载不会清除工作树的记录或配置目录中的版本选择。
 
-若使用过开发版的 `pm.py setup`，初始化技能独立于固定入口。彻底卸载时先核对当前 Codex 配置下的 `skills/project-memory-init/SKILL.md`，仅移除自己登记且不再使用的技能，保留项目记忆和其他配置。
+若使用过 `pm.py setup`，初始化技能独立于固定入口。彻底卸载时先核对当前 Codex 配置下的 `skills/project-memory-init/SKILL.md`，仅移除自己登记且不再使用的技能，保留项目记忆和其他配置。
 
 单版本方式卸载前可先停用相关项目。下面的命令只移除当前 Codex 配置中的插件，保留项目记录。
 
