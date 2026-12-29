@@ -53,6 +53,8 @@ codex plugin add project-memory@project-memory-local
 
 ## 新会话没有提醒
 
+新项目不会自行启用。如果已经[登记初始化技能](lifecycle.md#新项目一次确认)，新开会话说「给这个项目启用长期记忆」。只对已启用的工作树检查自动提醒。
+
 先在目标仓库里问 Codex。
 
 > 用 project-memory 诊断当前仓库为什么没自动触发，先别改设置。
@@ -130,6 +132,8 @@ python -B -X utf8 "$scripts/handoff.py" disable
 ```
 
 固定入口请使用 `codex plugin remove project-memory@project-memory-stable`，确认不再需要对应市场后再运行 `codex plugin marketplace remove project-memory-stable`。卸载不会清除工作树的记录或配置目录中的版本选择。
+
+若使用过开发版的 `pm.py setup`，初始化技能独立于固定入口。彻底卸载时先核对当前 Codex 配置下的 `skills/project-memory-init/SKILL.md`，仅移除自己登记且不再使用的技能，保留项目记忆和其他配置。
 
 单版本方式卸载前可先停用相关项目。下面的命令只移除当前 Codex 配置中的插件，保留项目记录。
 

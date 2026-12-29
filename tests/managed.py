@@ -11,6 +11,7 @@ import tempfile
 from managed_compat import compatibility, privacy, rollback
 from managed_entry import ADMIN, Lab, MANAGED, PYTHON, options, snapshot
 from managed_host import host, integrity
+from managed_init import initialization
 
 
 BOOT = """import sys
@@ -96,7 +97,7 @@ def transactions(lab: Lab) -> None:
 
 def run() -> None:
     args = options()
-    for tests in ((transactions,), (host, integrity), (compatibility, rollback, privacy)):
+    for tests in ((initialization,), (transactions,), (host, integrity), (compatibility, rollback, privacy)):
         with tempfile.TemporaryDirectory(prefix="pm-life-") as temp:
             lab = Lab(Path(temp).resolve(), args)
             for test in tests:

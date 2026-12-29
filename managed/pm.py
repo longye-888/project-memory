@@ -14,9 +14,12 @@ import zipfile
 
 sys.dont_write_bytecode = True
 BASE = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(BASE / "plugin/skills/project-memory/scripts"))
 from bindings import Choice, Project, gateway_id, installed_gateway
+from bridge import environment, launch
 from bundles import Blocked, Engine, SCRIPTS, encode, home, installed, plain, read, record, require, sha, stage
+from defaults import recommend, recommended, setup
 
 
 def memory(root: Path) -> tuple[str, int | None, bool]:
@@ -165,7 +168,109 @@ def change(project: Project, args: argparse.Namespace) -> dict:
         return report
 
 
+def scope_command(project: Project, engine: Engine, docs: list[str], approval: str | None = None) -> str:
+    """启用范围始终由实际选中的引擎校验。"""
+    engine.verify()
+    action = ["enable", "--approved", approval] if approval else ["plan"]
+    script = engine.folder / SCRIPTS / "handoff.py"
+    result = subprocess.run(
+        [*launch(engine, script), *action, *("--docs=" + name for name in docs)],
+        cwd=project.root, env=environment(engine), stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30,
+    )
+    require(result.returncode == 0, "目录范围或工作树已变化，请核对已有子目录并重新预览")
+    return result.stdout.decode().strip()
+
+
+def initial_plan(project: Project, docs: list[str]) -> tuple[dict, Engine, str]:
+    old = project.choice()
+    has_memory = any(os.path.lexists(project.root / path) for path in (
+        "PROJECT_MEMORY.md", ".project-memory/PROJECT_MEMORY.md", ".project-memory/state.json"))
+    require(old or not has_memory, "已有记忆但缺少版本绑定，请先核对原版本并迁移，未自动启用")
+    engine = old.current if old else recommended()
+    preview = inspect_choice(project, "status" if old else "pin", engine.version)
+    require(preview["digest"] == engine.digest and preview["archive"] == engine.archive,
+            "目标版本已变化，请重新预览")
+    result = dict(action="init", project=project.identity, root=str(project.root),
+                  target=engine.version, current=preview["current"], state=preview["state"])
+    if has_memory or preview["format"] is not None or preview["index"]:
+        require(old is not None, "已有记忆，未自动绑定")
+        return dict(result, unchanged=True, enabled=preview["enabled"]), engine, ""
+    require(all(Path(name).parts and not Path(name).is_absolute() for name in docs),
+            "文档授权仅限项目内已有子目录")
+    text = scope_command(project, engine, docs)
+    token = text.rsplit(maxsplit=1)[-1] if text else ""
+    require(re.fullmatch("[0-9a-f]{20}", token), "无法核实引擎的范围计划")
+    folders = []
+    for name in docs:
+        folder = project.root / name
+        plain(folder, directory=True)
+        info = folder.stat()
+        folders.append([name, info.st_dev, info.st_ino])
+    identity = ["init-v1", str(home()), preview, old.serial if old else None, folders, token]
+    return dict(result, docs=docs, plan=sha(encode(identity))[:32]), engine, token
+
+
+def initialize(project: Project, requested: list[str], approval: str | None) -> dict:
+    """一次确认绑定工作树、引擎和完整授权范围。"""
+    docs = sorted(set(requested))
+    plan, engine, token = initial_plan(project, docs)
+    if approval is None:
+        return plan
+    require(approval == plan.get("plan"), "计划或项目已变化，未启用，请重新预览")
+
+    def validate() -> None:
+        require(Project.here() == project and initial_plan(project, docs)[0] == plan,
+                "初始化计划已失效，请重新预览")
+
+    with project.lease(switching=True):
+        created = plan["current"] is None
+        if created:
+            project.commit(None, gateway_id(), engine, None, validate)
+        else:
+            validate()
+        selected = project.choice()
+        require(selected and selected.current == engine and selected.gateway == gateway_id(),
+                "工作树绑定已变化，未启用")
+        state = project.root / ".project-memory/state.json"
+        try:
+            scope_command(project, engine, docs, token)
+            data = record(read(state, 65536))
+            require(data.get("enabled") is True and data.get("docs") == docs, "未确认启用结果，请核对现状")
+        except BaseException:
+            # 仅撤回本次新建、未写入状态且未被替换的绑定。
+            if (created and not os.path.lexists(state) and not os.path.lexists(state.parent / "write.lock")
+                    and project.choice() == selected):
+                project.pin.unlink()
+            raise
+        plan.pop("plan")
+        return dict(plan, current=engine.version, applied=True, enabled=True, state="已启用")
+
+
 def show(result: dict) -> None:
+    if "recommended" in result:
+        if "skill" in result:
+            print("首次启用技能", result["skill"])
+        print("新项目推荐版", result["recommended"], "· 已有绑定不变")
+        if "plan" in result:
+            print("尚未更改。管理员核对后附加 --approved", result["plan"])
+        return
+    if result.get("action") == "init":
+        print("项目", result["root"])
+        if result.get("unchanged"):
+            status = "已启用" if result["enabled"] else result["state"]
+            print("已保留原版本", result["current"], "·", status, "· 未改变启用状态或维护范围")
+            return
+        print("本机引擎", result["target"], "· 已启用" if result.get("applied") else "· 预览，无写入")
+        print("本地 .project-memory/ 保存交接、索引、复核与权限，普通 Git 暂存忽略。")
+        if result["docs"]:
+            print("允许维护以下目录及子目录内已跟踪且干净的 md/rst/txt 说明，排除工作指令文件", result["docs"])
+        else:
+            print("仅本地记忆。不修改项目文档。")
+        print("不授权改代码、自动提交或发布。")
+        if "plan" in result:
+            print("仅在负责人确认上述维护范围后附加 --approved", result["plan"])
+        return
     if "version" in result:
         print("已核验并导入", result["version"], "· 运行文件摘要", result["digest"])
         return
@@ -194,6 +299,13 @@ def main() -> None:
     add = modes.add_parser("stage", help="导入已核验的发行 ZIP，不自动切换", allow_abbrev=False)
     add.add_argument("archive", type=Path)
     add.add_argument("--sha256", required=True, help="独立核实的发行附件 SHA-256")
+    modes.add_parser("setup", help="为当前配置登记首次启用技能，不改启动钩子", allow_abbrev=False)
+    pref = modes.add_parser("recommend", help="查看或指定新项目的本机推荐版", allow_abbrev=False)
+    pref.add_argument("version", nargs="?")
+    pref.add_argument("--approved", metavar="计划号")
+    init = modes.add_parser("init", help="首次启用，只确认记忆维护范围", allow_abbrev=False)
+    init.add_argument("--docs", action="append", default=[], metavar="DIR")
+    init.add_argument("--approved", metavar="计划号")
     modes.add_parser("status", help="只读查看当前工作树的版本和数据兼容性")
     for action, description in (("pin", "首次固定"), ("upgrade", "改用指定版本"), ("rollback", "回到上一版")):
         child = modes.add_parser(action, help=description, allow_abbrev=False)
@@ -203,6 +315,12 @@ def main() -> None:
     args = p.parse_args()
     if args.action == "stage":
         result = asdict(stage(args.archive, args.sha256))
+    elif args.action == "setup":
+        result = setup(BASE)
+    elif args.action == "recommend":
+        result = recommend(args.version, args.approved)
+    elif args.action == "init":
+        result = initialize(Project.here(), args.docs, args.approved)
     else:
         project = Project.here()
         if getattr(args, "approved", None) is not None:
