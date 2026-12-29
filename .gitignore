@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+PROJECT_MEMORY.md
+*.sqlite*
+.env
+.env.*
+.project-memory/
+.codex/
+*.log
+*.zip
+.DS_Store
