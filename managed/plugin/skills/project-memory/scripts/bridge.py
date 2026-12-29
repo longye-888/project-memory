@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from bindings import GATEWAY, SELECTOR, Project, gateway_id, installed_gateway
+from bindings import GATEWAY, SELECTOR, Project, gateway_id, installed_gateway, physical
 from bundles import Blocked, Engine, SCRIPTS, read, record, require
 
 
@@ -31,7 +31,12 @@ def selected():
         require(GATEWAY == installed_gateway() and choice.gateway == gateway_id(),
                 "入口与固定记录不符，请检查安装")
         choice.current.verify()
-        yield choice.current
+        before = Path.cwd()
+        try:
+            os.chdir(physical(before))
+            yield choice.current
+        finally:
+            os.chdir(before)
 
 
 def environment(engine: Engine) -> dict:
@@ -95,10 +100,11 @@ def startup() -> None:
     cwd, source = event.get("cwd"), event.get("source")
     if (event.get("hook_event_name") != "SessionStart" or event.get("agent_id") or event.get("agent_type")
             or source not in ("startup", "resume", "clear", "compact", "fork")
-            or not isinstance(cwd, str) or Path(cwd) != Path.cwd() or Path(cwd).resolve() != Path.cwd()):
+            or not isinstance(cwd, str) or Path(cwd) != Path.cwd() or Path(cwd).resolve() != Path.cwd()
+            or not Path(cwd).samefile(Path.cwd())):
         return
     with selected() as engine:
-        request = dict(hook_event_name="SessionStart", source=source, cwd=cwd)
+        request = dict(hook_event_name="SessionStart", source=source, cwd=str(Path.cwd()))
         result = subprocess.run(
             [*PYTHON, str(engine.folder / "hooks/start.py")], env=environment(engine),
             input=json.dumps(request).encode(), capture_output=True, timeout=3,

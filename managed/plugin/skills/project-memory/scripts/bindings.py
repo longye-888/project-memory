@@ -33,6 +33,13 @@ def gateway_id() -> str:
     return digest
 
 
+def physical(path: Path) -> Path:
+    """同一目录使用磁盘拼写，不接受重定向。"""
+    actual = path.resolve(strict=True)
+    require(actual == path and actual.samefile(path), "不能确认工作树目录身份")
+    return actual
+
+
 def git(root: Path, *args: str) -> str:
     env = {k: v for k, v in os.environ.items()
            if not k.startswith("GIT_") or k in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_NOSYSTEM")}
@@ -95,15 +102,15 @@ class Project:
     @classmethod
     def here(cls) -> Project:
         """只查当前位置及祖先；主仓和每个工作树分别绑定。"""
-        cwd = Path.cwd()
+        cwd = physical(Path.cwd())
         base = next((p for p in (cwd, *cwd.parents) if os.path.lexists(p / ".git")), None)
         if base is None:
             raise Blocked("请在 Git 工作树内运行")
         marker = base / ".git"
         plain(marker, directory=marker.is_dir())
         root, gitdir = git(base, "rev-parse", "--show-toplevel", "--absolute-git-dir").splitlines()
-        require(Path(root).resolve() == base, "工作树根目录不匹配")
-        path = Path(gitdir)
+        require(physical(Path(root)) == base and base.samefile(root), "工作树根目录不匹配")
+        path = physical(Path(gitdir))
         plain(path, directory=True)
         info = path.stat()
         root_info = base.stat()

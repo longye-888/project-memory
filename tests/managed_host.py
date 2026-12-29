@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -26,6 +27,13 @@ def host(lab: Lab) -> None:
         lab.enable(work)
         lab.save(work, "pulse", value)
         assert value in lab.resume(work, "pulse")
+    if os.name == "nt":
+        # Windows 的配置路径可能只改变盘符或目录名的大小写。
+        alias = Path(str(b)[0].swapcase() + str(b)[1:]).with_name("Desk")
+        if alias.exists() and alias.samefile(b):
+            assert lab.admin(alias, "status") == lab.admin(b, "status")
+            assert lab.start(alias) == lab.start(b) and lab.old in lab.start(alias)
+            assert lab.resume(alias, "pulse") == lab.resume(b, "pulse")
     lab.refused(a, "rollback")
     copied = lab.root / "copy"
     shutil.copytree(a, copied)
