@@ -90,13 +90,23 @@ def rollback(lab: Lab) -> None:
     lab.edit(a, "save", "billing", "--rule", "Use limit 8", "--asked", "Use signed units")
     lab.edit(a, "save", "billing", "--reported", "Workshop used 11")
     assert lab.admin(a, "status")["format"] == 9
-    assert "格式 9" in lab.refused(a, "rollback", "--approved", ticket)
-    assert "格式 9" in lab.refused(a, "rollback")
-    lab.refused(a, "upgrade", lab.old)
+    reason = lab.refused(a, "rollback", "--approved", ticket)
+    if lab.old_reads_9:
+        assert "计划" in reason
+        before = snapshot(data)
+        assert lab.change(a, "rollback")["current"] == lab.old
+        assert "Workshop used 11" in lab.hand(a, "resume", "billing", "--evidence", fail=True)
+        assert lab.change(a, "upgrade", lab.current)["current"] == lab.current
+        assert before == snapshot(data)
+        print("E 格式 9 双向兼容通过 · 新增口述和待核状态保留", flush=True)
+    else:
+        assert "格式 9" in reason and "格式 9" in lab.refused(a, "rollback")
+        lab.refused(a, "upgrade", lab.old)
+        print("E 不兼容回退通过 · 格式 9 被旧版拒绝", flush=True)
     assert lab.admin(a, "status")["current"] == lab.current
     assert "Workshop used 11" in lab.hand(a, "resume", "billing", "--evidence", fail=True)
     assert "HANDOFF_AFTER" in lab.resume(a, "new")
-    print("E 不兼容回退通过 · 格式 9 拒绝旧版，当前版本和最新记录仍可读", flush=True)
+    print("E 当前版本和最新记录仍可读", flush=True)
 
 
 def privacy(lab: Lab) -> None:

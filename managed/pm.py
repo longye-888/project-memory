@@ -1,4 +1,4 @@
-"""在独立 Codex 配置中管理每个工作树使用的 Project Memory。"""
+"""在当前 Codex 配置中管理每个工作树使用的 Project Memory。"""
 
 from __future__ import annotations
 

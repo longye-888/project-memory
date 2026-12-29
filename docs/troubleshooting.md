@@ -4,16 +4,16 @@
 
 ## 核对下载文件
 
-从[同一发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.2)下载带版本号的 ZIP 和 `SHA256SUMS.txt`。在下载目录打开 PowerShell，比较以下两个命令显示的 SHA-256 值，大小写可以忽略。
+从[同一发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.3)下载带版本号的 ZIP 和 `SHA256SUMS.txt`。在下载目录打开 PowerShell，比较以下两个命令显示的 SHA-256 值，大小写可以忽略。
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath '.\Project-Memory-1.12.2-GPLv3.zip').Hash
+(Get-FileHash -Algorithm SHA256 -LiteralPath '.\Project-Memory-1.12.3-GPLv3.zip').Hash
 Get-Content -LiteralPath '.\SHA256SUMS.txt'
 ```
 
 如果不同，请停止安装，核对下载来源和文件名。GitHub 自动生成的 Source code 包与发布附件是不同的压缩文件。
 
-解压到固定目录。安装命令在含 `README.md`、`plugin/` 和 `.agents/` 的目录运行。不要把项目资料放进 `plugin/`，额外文件可能被一起复制。不要使用会随开发分支切换的工作目录。
+解压到固定目录。多项目用户按[固定入口说明](lifecycle.md#首次安装)操作。以下安装和定制解释器的命令适用于单版本方式。单版本安装命令在含 `README.md`、`plugin/` 和 `.agents/` 的目录运行。不要把项目资料放进 `plugin/`，额外文件可能被一起复制。不要使用会随开发分支切换的工作目录。
 
 ### 本地路径被当成 Git 地址
 
@@ -64,7 +64,7 @@ codex plugin add project-memory@project-memory-local
 
 ### 手动诊断
 
-通常不必运行脚本。如果需要，在目标仓库里将 `$scripts` 换成实际安装副本或你已核对过的插件来源。下列命令按需逐条执行。若有停查或禁阅要求，先看本地状态，勿直接试读或核对原件。
+固定入口先在目标工作树使用 `pm.py status` 取得交接脚本的绝对路径，将 `$scripts` 设为这个脚本所在目录，不要直接调用版本库的内部脚本。下面用单版本安装举例，请换成实际路径。下列命令按需逐条执行。若有停查或禁阅要求，先看本地状态，勿直接试读或核对原件。
 
 ```powershell
 $scripts = 'C:\tools\project-memory\plugin\skills\project-memory\scripts'
@@ -92,9 +92,7 @@ python -B -X utf8 "$scripts/handoff.py" resume --evidence
 
 ### 同版本却表现不同
 
-不同安装源可能包含相同版本号。报问题时附上 `doctor.py` 的插件内容指纹。如果诊断脚本和当前 CLI 来自不同目录，先看各自的指纹。仅核对一份副本可运行 `doctor.py --build`，或在其后指定包含 `.codex-plugin` 的插件目录。此模式不打开工程、不启动 Codex，也不执行指定副本的代码。
-
-指纹覆盖清单、技能说明、钩子配置与入口、技能目录中直接存放的 Python 脚本。按相对路径排序，统一 LF 换行后逐文件计算 SHA-256，再汇总。指定本机解释器会改变钩子配置，指纹也会变。内容相同不能证明宿主已加载、某次接手已查阅或发布已获批。
+固定入口用 `doctor.py --build` 查看本工作树引擎的逐文件摘要，用 `pm.py status` 检查入口和发行包。单版本方式的 `doctor.py --build` 可另指定副本，按 LF 换行规范化计算。两种算法不直接比较。
 
 ## 保存失败或无法继续
 
@@ -108,9 +106,16 @@ python -B -X utf8 "$scripts/handoff.py" resume --evidence
 
 ## 升级与回退
 
-1. 暂停其他会写入同一工作树的会话。获准后备份整个 `.project-memory` 目录，核对现有安装源和版本。早期试用包使用过四位年份。
-2. 先移除旧插件。若要更换市场来源，先确认它没有被其他插件共用，再按[卸载说明](#停用与卸载)移除旧市场。保留同一市场时无需重复添加。
-3. 从核对过的来源安装新版本，复查钩子、项目状态及关键交接。同一工作树的写入端请统一升级。
+**从单版本切到固定入口**　先暂停相关写入，记录原安装来源、已启用的范围、交接数量、文件校验值和岗位允许的命令。保护好获准的备份。不要拷贝凭据或旧钩子信任配置。
+
+1. 保留旧的安装源、旧发布 ZIP 和摘要。在 Codex 中停用单版本插件 `project-memory@project-memory-local`，再按[固定入口安装](lifecycle.md#首次安装)登记 `project-memory@project-memory-stable`。如果不支持停用，可以先用 `codex plugin remove project-memory@project-memory-local` 卸载程序，保留原市场以备恢复。
+2. 在各项目依次核验。需要回退时，先固定旧版，再升级到新版本。旧包或数据不支持试读，就停止切换并保留现场。先前停用的项目不能因迁移被启用。
+3. 对硬编码脚本路径的岗位，由对应负责人核对 `pm.py status` 给出的固定入口和内容摘要，按原参数范围调整精确路径。核查启动提醒、可恢复与需复核的交接、禁止写入和项目记录摘要，完成后再恢复工作。
+4. 如果入口本身无法工作，停用固定入口，确认旧程序能读取最新数据后再恢复原安装和精确权限。记录不兼容时保留现状，改用经验证的兼容版本。不要用旧备份覆盖新数据。
+
+**已使用固定入口**　只对要更新的工作树做[升级或回退](lifecycle.md#升级与回退)，保持其他项目不变。
+
+**继续使用单版本**　先暂停共用同一配置的项目写入。保留旧安装源，移除旧插件。仅在市场未被其他插件共用时移除原市场，按新来源安装并重新核对权限和关键交接。所有项目将一起换版。
 
 **早期试用版**　RC20 可能拒绝带更正说明的口述暂停。升级不会找回被拒的内容。若曾遇到这类失败，先核对用户的最后决定，再核对本地状态。已明确暂停的工作可以只登记暂停，不重写原进度。收到了新材料也不会自动解封。撤销只影响对应的工作，其他事项仍须单独查证。
 
@@ -124,7 +129,9 @@ python -B -X utf8 "$scripts/handoff.py" resume --evidence
 python -B -X utf8 "$scripts/handoff.py" disable
 ```
 
-卸载前可先停用相关项目。下面的命令只移除当前 Codex 配置中的插件，保留项目记录。
+固定入口请使用 `codex plugin remove project-memory@project-memory-stable`，确认不再需要对应市场后再运行 `codex plugin marketplace remove project-memory-stable`。卸载不会清除工作树的记录或配置目录中的版本选择。
+
+单版本方式卸载前可先停用相关项目。下面的命令只移除当前 Codex 配置中的插件，保留项目记录。
 
 ```text
 codex plugin remove project-memory@project-memory-local

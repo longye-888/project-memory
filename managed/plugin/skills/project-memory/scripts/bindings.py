@@ -16,7 +16,8 @@ from bundles import Blocked, Engine, checksum, encode, home, plain, read, record
 
 
 GATEWAY = Path(__file__).resolve().parents[3]
-BRIDGE_ID = "project-memory-local/project-memory/0.0.0-dev"
+SELECTOR = "project-memory@project-memory-stable"
+BRIDGE_ID = "project-memory-stable/project-memory/1.12.3"
 
 
 def installed_gateway() -> Path:
@@ -25,7 +26,7 @@ def installed_gateway() -> Path:
 
 def gateway_id() -> str:
     folder = installed_gateway()
-    require(folder.is_dir(), "请先在隔离配置中安装固定入口")
+    require(folder.is_dir(), "请先在当前 Codex 配置中安装固定入口")
     digest = tree(folder)
     if GATEWAY != folder:
         require(tree(GATEWAY) == digest, "本机固定入口与已审核的来源不一致")

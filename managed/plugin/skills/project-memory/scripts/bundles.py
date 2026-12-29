@@ -85,14 +85,13 @@ def read(path: Path, size: int = MAX_FILE) -> bytes:
 
 
 def home() -> Path:
-    """开发入口只接入显式的独立配置。"""
-    value = os.environ.get("CODEX_HOME", "")
+    """命令与启动钩子使用相同的 Codex 配置。"""
+    value = os.environ.get("CODEX_HOME", str(Path.home() / ".codex"))
     base = Path(value.removeprefix("\\\\?\\") if sys.platform == "win32" else value)
-    require(base.is_absolute() and base.resolve() != (Path.home() / ".codex").resolve(),
-            "请先选择独立的 CODEX_HOME，保留日常安装")
+    require(base.is_absolute(), "CODEX_HOME 必须指向当前配置的绝对路径")
     plain(base, directory=True)
     require(not any(os.path.lexists(p / ".git") for p in (base, *base.parents)),
-            "独立配置须在 Git 工作树外")
+            "Codex 配置须在 Git 工作树外")
     directory = base / "project-memory-managed"
     if os.path.lexists(directory):
         plain(directory, directory=True)

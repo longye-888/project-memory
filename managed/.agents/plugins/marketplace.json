@@ -1,7 +1,7 @@
 {
-  "name": "project-memory-local",
+  "name": "project-memory-stable",
   "interface": {
-    "displayName": "Project Memory"
+    "displayName": "Project Memory · 按项目固定版本"
   },
   "plugins": [
     {

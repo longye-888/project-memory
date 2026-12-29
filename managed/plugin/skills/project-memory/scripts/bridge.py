@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from bindings import GATEWAY, Project, gateway_id, installed_gateway
+from bindings import GATEWAY, SELECTOR, Project, gateway_id, installed_gateway
 from bundles import Blocked, Engine, SCRIPTS, read, record, require
 
 
@@ -54,6 +54,8 @@ def diagnostic(engine: Engine, args: list[str]) -> int:
     import doctor
 
     doctor.project(Path.cwd(), flags.probe_resume)
+    # 旧引擎也应检查实际安装的固定入口。
+    doctor.PLUGIN = SELECTOR
     skills, hooks = doctor.inspect_host(Path.cwd())
     skill = GATEWAY / SCRIPTS.parent / "SKILL.md"
     hook = GATEWAY / "hooks/hooks.json"

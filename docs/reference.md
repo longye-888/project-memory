@@ -16,7 +16,7 @@
 
 ## 命令约定
 
-在目标 Git 项目根目录运行插件脚本。脚本位于安装副本的 [scripts 目录](../plugin/skills/project-memory/scripts)。下文以脚本名简写调用，`save`、`resume`、`status` 和 `retire` 等子命令属于 `handoff.py`。完整路径示例见[手动诊断](troubleshooting.md#手动诊断)。
+在目标 Git 项目根目录运行插件脚本。固定入口请使用[版本管理](lifecycle.md)中 `pm.py status` 给出的脚本目录。单版本方式使用安装副本的 [scripts 目录](../plugin/skills/project-memory/scripts)。下文以脚本名简写调用，`save`、`resume`、`status` 和 `retire` 等子命令属于 `handoff.py`。完整路径示例见[手动诊断](troubleshooting.md#手动诊断)。
 
 ```text
 python -B -X utf8 "<脚本目录>/handoff.py" status
@@ -269,6 +269,7 @@ handoff.py save west --settle verbal --rule "仅西区，按周汇总，只计�
 在插件源码仓库根目录运行。
 
 - `python -B -X utf8 tests/public_version.py --check` 核对交付表、清单和说明中的版本号。
+- `python -B -X utf8 tests/managed.py` 验证工作树固定、兼容性和回退，支持传入两个已核验的发行包。
 - `python -B -X utf8 tests/install.py` 使用临时 Codex 配置与临时 Git 仓库验证安装、交接、权限、更新和卸载。需要 Codex CLI、Git 和 Python。
 - `python -B -X utf8 tests/continuity.py` 只测工作树机制。安装测试与工作树测试均不发起模型任务，不能证明智能体在某次对话中自主使用了记忆。
 

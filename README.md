@@ -1,6 +1,6 @@
 # Project Memory
 
-**1.12.2** · [下载插件](https://github.com/longye-888/project-memory/releases/tag/1.12.2) · [安装](#安装) · [使用指南](docs/usage.md) · [GPLv3](LICENSE)
+**1.12.3** · [下载插件](https://github.com/longye-888/project-memory/releases/tag/1.12.3) · [安装](#安装) · [使用指南](docs/usage.md) · [GPLv3](LICENSE)
 
 **换个 Codex 会话，说「继续」，接着上次的工作往下做。**
 
@@ -26,15 +26,19 @@ Project Memory 在你的 Git 项目里保存简短的本地交接记录。Codex 
 
 需要支持 `codex plugin` 的 Codex CLI、Git 和 Python 3.10 或更高版本。已在 Windows 上验证。其他平台可参考 [Bash 安装说明](docs/troubleshooting.md#bash-安装)，尚未实机验证。
 
-1. 从[发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.2)下载 `Project-Memory-1.12.2-GPLv3.zip` 和 `SHA256SUMS.txt`，[核对校验值](docs/troubleshooting.md#核对下载文件)后解压。已有旧版请先看[升级说明](docs/troubleshooting.md#升级与回退)。
-2. 在解压后能看到 `README.md` 和 `plugin` 的目录打开 PowerShell，运行以下两条命令。第一条末尾的 `.` 代表当前目录。安装后请保留这个目录。
+1. 从[发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.3)下载 `Project-Memory-1.12.3-GPLv3.zip` 和 `SHA256SUMS.txt`，[核对校验值](docs/troubleshooting.md#核对下载文件)后解压到固定位置。已有旧版请先看[迁移说明](docs/troubleshooting.md#升级与回退)。
+2. 选一种安装方式。同一份 Codex 配置只启用一个入口。
 
-   ```powershell
-   codex plugin marketplace add .
-   codex plugin add project-memory@project-memory-local
-   ```
+**多个项目或长期维护**　推荐[按项目固定版本](docs/lifecycle.md#首次安装)。每个 Git 工作树可单独升级和回退。切换前试读当前数据，若旧版无法读取就会停止。升级引擎不会改动其他项目的版本或交接命令路径。
 
-3. 如需自动提醒，请在 Codex 的 **Hooks** 设置中查看 Project Memory 的 `SessionStart` 命令，确认来源后再信任。也可以直接点名 `project-memory` 使用。
+**所有项目跟随同一版本**　在解压后含 `README.md` 和 `plugin` 的目录打开 PowerShell，运行下面两条命令。第一条末尾的 `.` 代表当前目录。保留这个目录。此方式不提供项目级固定与回退。
+
+```powershell
+codex plugin marketplace add .
+codex plugin add project-memory@project-memory-local
+```
+
+如需自动提醒，请在 Codex 的 **Hooks** 设置中核对对应的 `SessionStart` 命令和来源，自行决定是否信任。安装插件和选择版本都不会自动授权维护项目。
 
 ## 第一次使用
 
@@ -59,6 +63,7 @@ Project Memory 在你的 Git 项目里保存简短的本地交接记录。Codex 
 ## 按需查阅
 
 - [使用指南](docs/usage.md) · 接手多项任务、修订决定、暂停或结束工作
+- [按项目固定版本](docs/lifecycle.md) · 兼容性、升级和安全回退
 - [权限与数据](docs/privacy.md) · 存了什么、谁能读、怎样清除
 - [常见问题](docs/troubleshooting.md) · 没有自动提醒、安装报错、升级和卸载
 - [技术参考](docs/reference.md) · 命令、限制与兼容性

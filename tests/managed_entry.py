@@ -18,7 +18,7 @@ MANAGED = ROOT / "managed"
 SCRIPTS = Path("skills/project-memory/scripts")
 PYTHON = [sys.executable, "-B", "-X", "utf8"]
 ADMIN = [*PYTHON, "-I", str(MANAGED / "pm.py"), "--json"]
-SELECTOR = "project-memory@project-memory-local"
+SELECTOR = "project-memory@project-memory-stable"
 SECRET = "TEMPORARY_BODY_93_秘密"
 
 
@@ -52,7 +52,10 @@ def options() -> argparse.Namespace:
     parser.add_argument("--cli", default=shutil.which("codex"), help="明确指定本机 Codex 可执行文件")
     parser.add_argument("--old", nargs=2, metavar=("ZIP", "SHA256"))
     parser.add_argument("--current", nargs=2, metavar=("ZIP", "SHA256"))
+    parser.add_argument("--old-reads-9", action="store_true", help="旧包应兼容格式 9，例如 1.12.2")
     args = parser.parse_args()
+    if args.old_reads_9 and not args.old:
+        parser.error("默认的受限读取器不支持格式 9")
     if not __debug__ or not args.cli or bool(args.old) != bool(args.current):
         parser.error("请启用断言、指定本机 CLI，两个版本均提供发布包和校验值，或均使用夹具")
     return args
@@ -61,10 +64,11 @@ def options() -> argparse.Namespace:
 class Lab:
     def __init__(self, root: Path, args: argparse.Namespace):
         self.root = root
+        self.old_reads_9 = args.old_reads_9
         self.home = root / "profile"
         self.home.mkdir()
         self.registry = self.home / "project-memory-managed"
-        self.installed = self.home / "plugins/cache/project-memory-local/project-memory/0.0.0-dev"
+        self.installed = self.home / "plugins/cache/project-memory-stable/project-memory/1.12.3"
         self.scripts = self.installed / SCRIPTS
         self.entry = self.scripts / "handoff.py"
         self.cli = Path(args.cli).resolve(strict=True)
