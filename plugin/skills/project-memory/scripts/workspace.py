@@ -9,6 +9,8 @@ import re
 import subprocess
 import tempfile
 
+from git_scope import git_scope
+
 
 STORE = Path(".project-memory")
 STATE = STORE / "state.json"
@@ -34,7 +36,7 @@ def git_bytes(*args: str, timeout: float = 12, data: bytes | None = None) -> byt
                 env.pop(key, None)
     env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1",
                GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
-    return subprocess.check_output(["git", "-c", "core.fsmonitor=false", *args], env=env,
+    return subprocess.check_output(["git", "-c", "core.fsmonitor=false", *git_scope(), *args], env=env,
                                    input=data, stderr=subprocess.PIPE, timeout=timeout)
 
 

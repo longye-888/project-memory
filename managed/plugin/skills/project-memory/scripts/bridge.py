@@ -3,21 +3,27 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import importlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 
-from bindings import GATEWAY, SELECTOR, Project, gateway_id, installed_gateway, physical
+from bindings import GATEWAY, SELECTOR, Project, gateway_id, installed_gateway, load_scripts, physical
 from bundles import Blocked, Engine, SCRIPTS, read, record, require
 
 
 PYTHON = [sys.executable, "-I", "-B", "-X", "utf8"]
 ERRORS = (OSError, ValueError, TypeError, KeyError, AttributeError,
           RecursionError, RuntimeError, subprocess.SubprocessError)
-RUN = ("import runpy,sys;sys.path.insert(0,sys.argv.pop(1));sys.argv.pop(0);"
+RUN = ("import runpy,sys;from pathlib import Path;sys.path.insert(0,sys.argv.pop(1));"
+       "from bindings import load_scripts;load_scripts(Path(sys.argv.pop(1)));sys.argv.pop(0);"
        "runpy.run_path(sys.argv[0],run_name='__main__')")
+
+
+def launch(engine: Engine, script: Path) -> list[str]:
+    return [*PYTHON, "-c", RUN, str(GATEWAY / SCRIPTS), str(engine.folder / SCRIPTS), str(script)]
 
 
 @contextmanager
@@ -55,12 +61,14 @@ def diagnostic(engine: Engine, args: list[str]) -> int:
     print("所选版本", engine.version, "· SHA-256", engine.digest)
     if flags.build:
         return 0
-    sys.path.insert(0, str(engine.folder / SCRIPTS))
-    import doctor
+    load_scripts(engine.folder / SCRIPTS)
+    doctor = importlib.import_module("doctor")
+    require(doctor.__file__ and Path(doctor.__file__).resolve() == engine.folder / SCRIPTS / "doctor.py",
+            "诊断模块来源不符")
 
     doctor.project(Path.cwd(), flags.probe_resume)
     # 旧引擎也应检查实际安装的固定入口。
-    doctor.PLUGIN = SELECTOR
+    setattr(doctor, "PLUGIN", SELECTOR)
     skills, hooks = doctor.inspect_host(Path.cwd())
     skill = GATEWAY / SCRIPTS.parent / "SKILL.md"
     hook = GATEWAY / "hooks/hooks.json"
@@ -84,7 +92,7 @@ def dispatch(command: str, args: list[str]) -> int:
                 return 0
             scripts = engine.folder / SCRIPTS
             return subprocess.run(
-                [*PYTHON, "-c", RUN, str(scripts), str(scripts / (command + ".py")), *args],
+                [*launch(engine, scripts / (command + ".py")), *args],
                 env=environment(engine),
             ).returncode
     except Blocked as error:
@@ -106,7 +114,7 @@ def startup() -> None:
     with selected() as engine:
         request = dict(hook_event_name="SessionStart", source=source, cwd=str(Path.cwd()))
         result = subprocess.run(
-            [*PYTHON, str(engine.folder / "hooks/start.py")], env=environment(engine),
+            launch(engine, engine.folder / "hooks/start.py"), env=environment(engine),
             input=json.dumps(request).encode(), capture_output=True, timeout=3,
         )
         if result.returncode or not result.stdout or len(result.stdout) > 65536:

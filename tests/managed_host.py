@@ -10,7 +10,43 @@ import shutil
 import tempfile
 import zipfile
 
-from managed_entry import Lab, PYTHON, SCRIPTS, fixture, options, sha, snapshot
+from managed_entry import Lab, MANAGED, PYTHON, ROOT, SCRIPTS, fixture, options, sha, snapshot
+
+
+def git_permissions(lab: Lab) -> None:
+    """只保留精确的目录许可，不引入另一工作树或通配范围。"""
+    rel = Path("plugin") / SCRIPTS / "git_scope.py"
+    assert (ROOT / rel).read_bytes() == (MANAGED / rel).read_bytes()
+    if os.name != "nt":
+        return
+    code = """import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from git_scope import git_scope
+root = Path.cwd()
+other = sys.argv[2]
+def check(values, expected):
+    os.environ['GIT_CONFIG_COUNT'] = str(len(values))
+    for n, v in enumerate(values):
+        os.environ[f'GIT_CONFIG_KEY_{n}'] = 'safe.directory'
+        os.environ[f'GIT_CONFIG_VALUE_{n}'] = str(v)
+    assert git_scope() == expected
+check([other, '*', root.as_posix() + '/*'], [])
+check([root, ''], [])
+check([root, other, '*'], ['-c', 'safe.directory=' + root.as_posix()])
+os.environ['GIT_CONFIG_KEY_0'] = 'core.worktree'
+assert not git_scope()
+"""
+    lab.run(lab.a, *PYTHON, "-I", "-c", code, lab.scripts, lab.b)
+    for work in (lab.a, lab.b):
+        env = dict(lab.env, GIT_CONFIG_COUNT="3", GIT_CONFIG_KEY_0="safe.directory",
+                   GIT_CONFIG_VALUE_0=str(work), GIT_CONFIG_KEY_1="safe.directory",
+                   GIT_CONFIG_VALUE_1=str(work) + "/*", GIT_CONFIG_KEY_2="core.worktree",
+                   GIT_CONFIG_VALUE_2=str(lab.b if work == lab.a else lab.a))
+        assert lab.run(work, *PYTHON, lab.entry, "resume", "pulse", "--evidence", env=env) == lab.resume(work, "pulse")
+        check = lab.run(work, *PYTHON, "-I", MANAGED / "pm.py", "--json", "status", env=env)
+        assert json.loads(check) == lab.admin(work, "status")
+    print("Git 目录许可通过 · 精确工作树、通配、重置及其他配置隔离", flush=True)
 
 
 def host(lab: Lab) -> None:
@@ -56,6 +92,7 @@ def host(lab: Lab) -> None:
     assert "HANDOFF_BETA" in at_b and "HANDOFF_ALPHA" not in at_b
     lab.save(b, "pulse", "BETA2")
     assert "HANDOFF_BETA2" in lab.resume(b, "pulse")
+    git_permissions(lab)
     for work, version in ((a, lab.current), (b, lab.old)):
         trigger = lab.start(work)
         assert trigger.startswith("Project Memory " + version + "。")

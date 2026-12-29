@@ -5,14 +5,18 @@ from __future__ import annotations
 from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
+from functools import partial
+import importlib
 import os
 from pathlib import Path
 import re
 import secrets
 import subprocess
+import sys
 import tempfile
 
 from bundles import Blocked, Engine, checksum, encode, home, plain, read, record, require, sha, tree
+from git_scope import git_scope
 
 
 GATEWAY = Path(__file__).resolve().parents[3]
@@ -45,9 +49,20 @@ def git(root: Path, *args: str) -> str:
            if not k.startswith("GIT_") or k in ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_NOSYSTEM")}
     env.update(GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", GIT_OPTIONAL_LOCKS="0")
     return subprocess.check_output(
-        ["git", "-c", "core.fsmonitor=false", *args], cwd=root, env=env,
+        ["git", "-c", "core.fsmonitor=false", *git_scope(), *args], cwd=root, env=env,
         stderr=subprocess.DEVNULL, timeout=8,
     ).decode().rstrip("\r\n")
+
+
+def load_scripts(scripts: Path) -> None:
+    """旧引擎在当前进程沿用同一工作树的 Git 目录许可。"""
+    sys.path.insert(0, str(scripts))
+    flags = git_scope()
+    if flags and scripts.parents[3].name in {"1.12.2", "2026.12.1", "2026.12.2"}:
+        workspace = importlib.import_module("workspace")
+        require(workspace.__file__ and Path(workspace.__file__).resolve() == scripts / "workspace.py",
+                "工作树模块来源不符")
+        setattr(workspace, "git_bytes", partial(workspace.git_bytes, *flags))
 
 
 @dataclass(frozen=True)

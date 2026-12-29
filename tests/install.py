@@ -131,7 +131,7 @@ def verify(root: Path) -> None:
     assert not start("startup")
     doctor = [*tool[:-1], str(script.with_name("doctor.py"))]
     stamp = run(*doctor, "--build")
-    assert "15 个文件" in stamp and len(stamp.split()[-1]) == 64
+    assert "16 个文件" in stamp and len(stamp.split()[-1]) == 64
     assert stamp == run(*doctor, "--build", str(source / "plugin"))
     temp_plugin = root / "comparison"
     shutil.copytree(installed, temp_plugin)

@@ -7,8 +7,14 @@ import json
 import os
 import re
 import stat
+import subprocess
 from pathlib import Path
 import sys
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "plugin/skills/project-memory/scripts"))
+from bindings import load_scripts
+from git_scope import git_scope
 
 
 def read_only(event: str, args: tuple) -> None:
@@ -25,9 +31,13 @@ def read_only(event: str, args: tuple) -> None:
         raise PermissionError()
     if event == "subprocess.Popen":
         program, command, _, _ = args
-        words = command.split() if isinstance(command, str) else command
-        if (program not in (None, "git") or words[:3] != ["git", "-c", "core.fsmonitor=false"]
-                or words[3] not in {"status", "ls-files", "check-ignore", "rev-parse"}):
+        prefix = ["git", "-c", "core.fsmonitor=false", *git_scope()]
+        if isinstance(command, str):
+            start = subprocess.list2cmdline(prefix) + " "
+            action = command[len(start):].split(" ", 1)[0] if command.startswith(start) else ""
+        else:
+            action = command[len(prefix)] if command[:len(prefix)] == prefix else ""
+        if program not in (None, "git") or action not in {"status", "ls-files", "check-ignore", "rev-parse"}:
             raise PermissionError()
 
 
@@ -60,7 +70,7 @@ def check_cards(engine, data: dict) -> None:
 
 def probe(scripts: Path) -> dict:
     sys.addaudithook(read_only)
-    sys.path.insert(0, str(scripts))
+    load_scripts(scripts)
     engine = importlib.import_module("handoff")
     if not engine.__file__ or Path(engine.__file__).resolve() != scripts / "handoff.py":
         raise ValueError()
