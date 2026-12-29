@@ -69,6 +69,12 @@ codex plugin add project-memory@project-memory-local
 - [技术参考](docs/reference.md) · 命令、限制与兼容性
 - [设计说明](DESIGN.md) · 工作原理与版本规则
 
+## 技术交流
+
+如果你在使用中遇到问题，或想交流 Skill 开发经验，欢迎用微信扫码加我好友。
+
+<img src="docs/wechat.jpg" alt="微信好友二维码" width="280">
+
 ## 贡献与许可
 
 欢迎[提交问题](https://github.com/longye-888/project-memory/issues)，请用不含真实项目数据的最小示例。提交改动前请看[贡献与验证](docs/reference.md#贡献与验证)。
