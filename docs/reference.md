@@ -269,6 +269,7 @@ handoff.py save west --settle verbal --rule "仅西区，按周汇总，只计�
 在插件源码仓库根目录运行。
 
 - `python -B -X utf8 tests/public_version.py --check` 核对交付表、清单和说明中的版本号。
+- 在 Windows 上运行 `python -B -X utf8 tests/windows_identity.py`。须有本地 1.12.3、1.12.4 标签、`py -3.11` 和指向 3.12 的 `python`。检查跨版本读写和副本隔离。
 - `python -B -X utf8 tests/managed.py` 验证[新项目一次确认](lifecycle.md#新项目一次确认)、工作树固定、兼容性和回退，支持传入两个已核验的发行包。新增可推荐的正式版时，按推荐顺序更新 `managed/defaults.py` 中的引擎文件摘要。发行 ZIP 的校验值单独核对。
 - `python -B -X utf8 tests/install.py` 使用临时 Codex 配置与临时 Git 仓库验证安装、交接、权限、更新和卸载。需要 Codex CLI、Git 和 Python。
 - `python -B -X utf8 tests/continuity.py` 只测工作树机制。安装测试与工作树测试均不发起模型任务，不能证明智能体在某次对话中自主使用了记忆。

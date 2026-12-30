@@ -4,10 +4,10 @@
 
 ## 核对下载文件
 
-从[同一发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.4)下载带版本号的 ZIP 和 `SHA256SUMS.txt`。在下载目录打开 PowerShell，比较以下两个命令显示的 SHA-256 值，大小写可以忽略。
+从[同一发布页](https://github.com/longye-888/project-memory/releases/latest)下载带版本号的 ZIP 和 `SHA256SUMS.txt`。在下载目录打开 PowerShell，比较以下两个命令显示的 SHA-256 值，大小写可以忽略。
 
 ```powershell
-(Get-FileHash -Algorithm SHA256 -LiteralPath '.\Project-Memory-1.12.4-GPLv3.zip').Hash
+(Get-FileHash -Algorithm SHA256 -LiteralPath '.\Project-Memory-1.12.5-GPLv3.zip').Hash
 Get-Content -LiteralPath '.\SHA256SUMS.txt'
 ```
 
@@ -115,7 +115,9 @@ python -B -X utf8 "$scripts/handoff.py" resume --evidence
 3. 对硬编码脚本路径的岗位，由对应负责人核对 `pm.py status` 给出的固定入口和内容摘要，按原参数范围调整精确路径。核查启动提醒、可恢复与需复核的交接、禁止写入和项目记录摘要，完成后再恢复工作。
 4. 如果入口本身无法工作，停用固定入口，确认旧程序能读取最新数据后再恢复原安装和精确权限。记录不兼容时保留现状，改用经验证的兼容版本。不要用旧备份覆盖新数据。
 
-**已使用固定入口**　只想让新项目用推荐版时，[导入新引擎并登记初始化技能](lifecycle.md#已有固定入口)即可。只对要换版的工作树做[升级或回退](lifecycle.md#升级与回退)，保持其他项目不变。
+**已使用固定入口**　Windows 更换 Python 后，若原工作树突然显示「未固定」，先停止写入，不要重新初始化。核对原配置和工作树，按[已有固定入口](lifecycle.md#已有固定入口)检查是否需要迁移入口。若发现两套绑定，请保留两份现场，由负责人核对。
+
+入口已兼容时，只想让新项目用推荐版，可导入新引擎并登记初始化技能。只对要换版的工作树做[升级或回退](lifecycle.md#升级与回退)，保持其他项目不变。
 
 **继续使用单版本**　先暂停共用同一配置的项目写入。保留旧安装源，移除旧插件。仅在市场未被其他插件共用时移除原市场，按新来源安装并重新核对权限和关键交接。所有项目将一起换版。
 

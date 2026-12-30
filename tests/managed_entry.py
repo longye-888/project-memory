@@ -68,7 +68,7 @@ class Lab:
         self.home = root / "profile"
         self.home.mkdir()
         self.registry = self.home / "project-memory-managed"
-        self.installed = self.home / "plugins/cache/project-memory-stable/project-memory/1.12.3"
+        self.installed = self.home / "plugins/cache/project-memory-stable/project-memory/1.12.5"
         self.scripts = self.installed / SCRIPTS
         self.entry = self.scripts / "handoff.py"
         self.cli = Path(args.cli).resolve(strict=True)

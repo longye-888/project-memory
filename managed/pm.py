@@ -20,6 +20,11 @@ from bindings import Choice, Project, gateway_id, installed_gateway
 from bridge import environment, launch
 from bundles import Blocked, Engine, SCRIPTS, encode, home, installed, plain, read, record, require, sha, stage
 from defaults import recommend, recommended, setup
+from directory_id import directory_ids
+
+
+ENTRY_CHANGE = ("1c7136d5f7c06f96a5591609a726a586b39a6394d5b31a29460f7547a048a78b",
+                "4c47b95223510f72c970cb4e661b116d24cdd6f5aad0ab8ed89bd93ecadd3e3e")
 
 
 def memory(root: Path) -> tuple[str, int | None, bool]:
@@ -105,6 +110,10 @@ def preflight(project: Project, engine: Engine) -> tuple[dict, str]:
 
 
 def target_for(action: str, old: Choice | None, version: str | None) -> Engine:
+    if action == "adopt-entry":
+        if not old:
+            raise Blocked("未找到原绑定，禁止通过入口迁移新建绑定")
+        return old.current
     if action == "rollback":
         if old is None or old.previous is None:
             raise Blocked("没有已固定的上一版")
@@ -124,7 +133,10 @@ def inspect_choice(project: Project, action: str, version: str | None) -> dict:
     old = project.choice()
     gateway = gateway_id()
     if old:
-        require(old.gateway == gateway, "固定入口内容发生变化，先由负责人核对")
+        if action == "adopt-entry":
+            require((old.gateway, gateway) == ENTRY_CHANGE, "入口迁移未获支持，请核对两个版本的完整性")
+        else:
+            require(old.gateway == gateway, "固定入口内容发生变化，先由负责人核对，不要重新绑定")
         if action != "rollback":
             old.current.verify()
     if action == "status" and not old:
@@ -139,6 +151,8 @@ def inspect_choice(project: Project, action: str, version: str | None) -> dict:
         "entry": str(installed_gateway() / SCRIPTS / "handoff.py"), **report,
     }
     if action != "status":
+        if action == "adopt-entry":
+            result.update(action=action, original_gateway=old.gateway)
         identity = [str(home()), project.identity, gateway, asdict(old) if old else None, action,
                     asdict(engine), snapshot, report]
         result["plan"] = sha(encode(identity))[:32]
@@ -161,6 +175,8 @@ def change(project: Project, args: argparse.Namespace) -> dict:
             target.verify()
 
         previous = old.current if old and args.action == "upgrade" else None
+        if old and args.action == "adopt-entry":
+            previous = old.previous
         project.commit(old, gateway, target, previous, validate)
         report.update(current=target.version, previous=previous.version if previous else None,
                       applied=True)
@@ -205,8 +221,7 @@ def initial_plan(project: Project, docs: list[str]) -> tuple[dict, Engine, str]:
     for name in docs:
         folder = project.root / name
         plain(folder, directory=True)
-        info = folder.stat()
-        folders.append([name, info.st_dev, info.st_ino])
+        folders.append([name, *directory_ids(folder)[0]])
     identity = ["init-v1", str(home()), preview, old.serial if old else None, folders, token]
     return dict(result, docs=docs, plan=sha(encode(identity))[:32]), engine, token
 
@@ -285,6 +300,13 @@ def show(result: dict) -> None:
     print("发布包摘要", result["archive"])
     print("运行文件摘要", result["digest"])
     print("固定交接入口", result["entry"])
+    if result.get("action") == "adopt-entry":
+        print("仅迁移已核验的固定入口 1.12.3 → 1.12.5，保留引擎、回退点和记忆。")
+        if "plan" in result:
+            print("核对钩子和岗位权限后才附加 --approved", result["plan"])
+        else:
+            print("已迁移。请新开会话。")
+        return
     if "plan" in result:
         print("只读试取通过。新写入可能使上一版不再兼容。核实范围后才附加 --approved", result["plan"])
     elif result.get("applied"):
@@ -307,6 +329,8 @@ def main() -> None:
     init.add_argument("--docs", action="append", default=[], metavar="DIR")
     init.add_argument("--approved", metavar="计划号")
     modes.add_parser("status", help="只读查看当前工作树的版本和数据兼容性")
+    adopt = modes.add_parser("adopt-entry", help="预览并确认旧工作树的固定入口迁移", allow_abbrev=False)
+    adopt.add_argument("--approved", metavar="计划号")
     for action, description in (("pin", "首次固定"), ("upgrade", "改用指定版本"), ("rollback", "回到上一版")):
         child = modes.add_parser(action, help=description, allow_abbrev=False)
         if action != "rollback":

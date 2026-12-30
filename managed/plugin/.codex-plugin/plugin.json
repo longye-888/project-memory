@@ -1,6 +1,6 @@
 {
   "name": "project-memory",
-  "version": "1.12.3",
+  "version": "1.12.5",
   "description": "Project Memory 固定入口，按 Git 工作树使用已核验的版本。",
   "hooks": "./hooks/hooks.json",
   "skills": "./skills/"

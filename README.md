@@ -1,5 +1,7 @@
 # Project Memory
 
+**1.12.5** 开发预览，修复 Windows 更换 Python 后无法识别原工作树的问题。尚未发布，请勿重新绑定原项目。
+
 **1.12.4** · [下载插件](https://github.com/longye-888/project-memory/releases/tag/1.12.4) · [安装](#安装) · [使用指南](docs/usage.md) · [GPLv3](LICENSE)
 
 **换个 Codex 会话，说「继续」，接着上次的工作往下做。**

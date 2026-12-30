@@ -17,7 +17,7 @@ def verify_files(folder: Path) -> None:
         "skills/project-memory/scripts/private_notes.py", "skills/project-memory/scripts/basis.py",
         "skills/project-memory/scripts/lifecycle.py", "skills/project-memory/scripts/host.py",
         "skills/project-memory/scripts/workspace.py", "skills/project-memory/scripts/handoff.py",
-        "skills/project-memory/scripts/git_scope.py",
+        "skills/project-memory/scripts/git_scope.py", "skills/project-memory/scripts/directory_id.py",
         "skills/project-memory/scripts/references.py", "skills/project-memory/scripts/amendments.py",
     }
     items = list(folder.rglob("*"))

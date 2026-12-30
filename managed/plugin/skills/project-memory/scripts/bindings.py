@@ -17,11 +17,12 @@ import tempfile
 
 from bundles import Blocked, Engine, checksum, encode, home, plain, read, record, require, sha, tree
 from git_scope import git_scope
+from directory_id import directory_ids, state_id
 
 
 GATEWAY = Path(__file__).resolve().parents[3]
 SELECTOR = "project-memory@project-memory-stable"
-BRIDGE_ID = "project-memory-stable/project-memory/1.12.3"
+BRIDGE_ID = "project-memory-stable/project-memory/1.12.5"
 
 
 def installed_gateway() -> Path:
@@ -58,11 +59,16 @@ def load_scripts(scripts: Path) -> None:
     """旧引擎在当前进程沿用同一工作树的 Git 目录许可。"""
     sys.path.insert(0, str(scripts))
     flags = git_scope()
-    if flags and scripts.parents[3].name in {"1.12.2", "2026.12.1", "2026.12.2"}:
+    legacy_git = flags and scripts.parents[3].name in {"1.12.2", "2026.12.1", "2026.12.2"}
+    legacy_id = os.name == "nt" and not (scripts / "directory_id.py").is_file()
+    if legacy_git or legacy_id:
         workspace = importlib.import_module("workspace")
         require(workspace.__file__ and Path(workspace.__file__).resolve() == scripts / "workspace.py",
                 "工作树模块来源不符")
-        setattr(workspace, "git_bytes", partial(workspace.git_bytes, *flags))
+        if legacy_git:
+            setattr(workspace, "git_bytes", partial(workspace.git_bytes, *flags))
+        if legacy_id:
+            setattr(workspace, "identity", partial(state_id, workspace))
 
 
 @dataclass(frozen=True)
@@ -127,14 +133,14 @@ class Project:
         require(physical(Path(root)) == base and base.samefile(root), "工作树根目录不匹配")
         path = physical(Path(gitdir))
         plain(path, directory=True)
-        info = path.stat()
-        root_info = base.stat()
-        identity = sha(encode([str(base), str(path), info.st_dev, info.st_ino,
-                               root_info.st_dev, root_info.st_ino]))
+        git_ids, root_ids = directory_ids(path), directory_ids(base)
+        keys = [sha(encode([str(base), str(path), *g, *r])) for g, r in zip(git_ids, root_ids)]
         directory = home() / "projects"
         if os.path.lexists(directory):
             plain(directory, directory=True)
-        return cls(base, identity, directory)
+        matches = [k for k in keys if os.path.lexists(directory / (k + ".json"))]
+        require(len(matches) <= 1, "同一工作树存在两套绑定，暂停读写，不能自动选择或合并")
+        return cls(base, matches[0] if matches else keys[0], directory)
 
     @property
     def pin(self) -> Path:

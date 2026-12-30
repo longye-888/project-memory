@@ -75,7 +75,7 @@ def initialization(lab: Lab) -> None:
     lab.run(a, "git", "switch", "-q", "main")
     assert not (a / ".project-memory").exists() and snapshot(projects) == stored
 
-    if lab.old in {"1.12.2", "1.12.3"}:
+    if lab.old in {"1.12.2", "1.12.3", "1.12.4"}:
         choice = lab.admin(b, "recommend", lab.old)
         assert lab.admin(a, "recommend")["recommended"] == lab.current
         lab.admin(b, "recommend", lab.old, "--approved", choice["plan"])

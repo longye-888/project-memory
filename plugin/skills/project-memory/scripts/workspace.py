@@ -7,9 +7,11 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 from git_scope import git_scope
+from directory_id import state_id
 
 
 STORE = Path(".project-memory")
@@ -82,9 +84,7 @@ def root() -> Path:
 
 def identity() -> str:
     """授权只在原工作树生效。"""
-    gitdir = Path(git("rev-parse", "--absolute-git-dir").rstrip("\r\n")).resolve()
-    marker = gitdir.stat()
-    return digest([str(Path.cwd()), str(gitdir), marker.st_dev, marker.st_ino])
+    return state_id(sys.modules[__name__])
 
 
 def private_store(create: bool = False) -> None:
