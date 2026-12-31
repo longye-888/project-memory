@@ -28,6 +28,49 @@ with patch.object(pm, "scope_command", fail):
 """
 
 
+def check_hints(lab: Lab) -> None:
+    """空项目、局部修订和撤回都不应在启动时展开正文。"""
+    project = lab.repository("handover")
+    store = project / ".project-memory"
+    plan = lab.admin(project, "init")
+    lab.admin(project, "init", "--approved", plan["plan"])
+
+    def sizes(label, limits):
+        before = snapshot(store)
+        tips = [lab.start(project, source) for source in ("startup", "compact")]
+        for text, limit in zip(tips, limits):
+            assert 0 < len(text) <= limit and "不例行查" in text
+            assert "清除" in text and "status" in text and "--base" in text
+            assert "INTERNAL_ONLY" not in text and "MEMO_ONLY" not in text
+        assert "压缩" in tips[1] and "压缩" not in tips[0]
+        assert before == snapshot(store)
+        print(label, "启动及压缩提示字符数", *map(len, tips), flush=True)
+        return tips
+
+    assert "无本地交接或索引" in sizes("空项目", (660, 676))[0]
+    lab.edit(project, "save", "period", "--rule", "INTERNAL_ONLY A=230 B=370",
+             "--asked", "A=230 B=370")
+    assert "无本地交接或索引" not in sizes("有决定", (642, 717))[0]
+    lab.edit(project, "save", "period", "--rule", "INTERNAL_ONLY A=250 B=370",
+             "--asked", "B=370；A 改为 250")
+    reply = lab.hand(project, "resume", "period", "--evidence", fail=True)
+    assert "A=250 B=370" in reply and "B=370；A 改为 250" in reply and "A=230" not in reply
+    assert "授权" in reply and "未绑定" in reply
+    lab.edit(project, "save", "memo1", "--temporary", "MEMO_ONLY")
+    for tip in sizes("另有托管", (900, 900)):
+        assert "先单独" in tip and "等结果后" in tip and "--erase" in tip
+    assert "MEMO_ONLY" not in lab.hand(project, "status")
+    lab.edit(project, "retire", "memo1", "--erase")
+    assert "A=250 B=370" in lab.hand(project, "resume", "period", "--evidence", fail=True)
+    assert not list(store.glob("note-*.json"))
+    lab.edit(project, "save", "period", "--hold", "verbal")
+    assert "先单独" in lab.start(project)
+    paused = lab.hand(project, "resume", "period", "--evidence", fail=True)
+    assert "未查业务原件" in paused and "按授权办" not in paused
+    lab.hand(project, "disable")
+    assert not lab.start(project)
+
+
 def initialization(lab: Lab) -> None:
     a, b = lab.a, lab.b
     projects = lab.registry / "projects"
@@ -119,5 +162,6 @@ def initialization(lab: Lab) -> None:
     assert lab.admin(pinned, "init", "--approved", plan["plan"])["enabled"]
     assert existing == snapshot(projects) and lab.old in lab.start(pinned)
     assert not lab.run(pinned, "git", "status", "--porcelain")
+    check_hints(lab)
     lab.frozen()
     print("首次启用通过 · 只读预览、范围确认、计划失效、中断、保留旧绑定与停用状态", flush=True)
