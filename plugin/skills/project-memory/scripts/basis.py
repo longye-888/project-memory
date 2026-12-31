@@ -118,7 +118,7 @@ def show(card: dict, here: dict) -> None:
     """仅在允许核对的单项接手中展示来源。"""
     record = card.get("basis", {})
     if "asked" in record:
-        print("要求摘录（判据的同次来源，非追加操作。记录者提供，未经独立核验）", record["asked"])
+        print("要求摘录（现行判据的依据，可能含此前仍有效的指令片段。记录者提供，未经独立核验）", record["asked"])
         print("交付前核对净结果。已折入判据的增减、替换或转换只计一次，若原句和结果确有矛盾则先核对。")
     if "adopted" in record:
         print("记录者标注本次指示采纳的口述", record["adopted"])

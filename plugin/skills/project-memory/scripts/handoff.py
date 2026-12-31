@@ -463,7 +463,11 @@ def resume(args, data: dict, here: dict, pending: list[str]) -> int:
     if item.get("unverified"):
         print("待核口述线索", name, "· 未绑定原件，交接本身不证明进度或授权。核对当次请求、有效约定与允许的原件，不擅加审批。")
         lifecycle.show(item, evidence)
-        if args.evidence and not data["reviews"] and not item.get("recheck"):
+        if (evidence is not None and not stale and item.get("basis", {}).get("asked")
+                and not any(item.get(k) for k in ("recheck", "record_only", "boundary", "cue"))):
+            print("非零表示未绑定工程原件。区分配置的现值与口述目标。若本次已明确要求按定案做可逆的本地修改，"
+                  "逐项核对仍生效的要求摘录，依据明确且无冲突就按授权办，不重复索要定案。只有推断或摘要时不补猜。")
+        elif args.evidence and not data["reviews"] and not item.get("recheck"):
             print("若允许核查该独立事项，先按业务对象及区分词定位原件。用简称或编号定向核查，"
                   "概述不证明具体进度。多项相似时先澄清，不猜测或查找已删内容。")
         if stale:
@@ -998,7 +1002,7 @@ def main() -> int:
               "口述 save 键 --rule 完整现行决定 --asked 指令摘录，不附 --ref。描述、推测不作批准。"
               "只记观察用 --record-only --cue 事实。持续禁阅用 --hold verbal --cue 对象 --boundary 范围，勿查原件。")
         if current:
-            print("修订同键，保留未改条件，排除项不留待办。判据最多320字，摘录160字。"
+            print("修订同键，保留未改条件及其原指令片段，排除项不留待办。判据最多320字，摘录160字。"
                   "互斥选项未定加 --conflict 问题，明确裁决后 --settle verbal 配完整 --rule。")
         if len(current) > 1:
             print("独立事项分键。另有废止的口述判据，选中项用 --supersede 旧键，或先 retire 旧键 --close verbal。")
