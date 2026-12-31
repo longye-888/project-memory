@@ -682,17 +682,24 @@ def run(root: Path, scripts: Path) -> None:
         edit("retire", task, "--erase", "--erase-kind", "work", fail=True)
         edit("retire", task, "--erase", "--erase-kind", "closed", fail=True)
         assert no_match == state.read_bytes()
+        git("checkout", "-q", "alt")
+        # 跨分支只允许工作区版本变化。
+        before_erase = h("status").split("\n", 1)[1]
+        git("checkout", "-q", "main")
         erase_item(task, "closed", archived=True)
         mark = json.loads(state.read_bytes())["closed"][-1]
         assert set(mark) == {"erased", "scope"} and task not in state.read_text("utf8")
         forgotten = h("resume", task, "--evidence", fail=True)
         assert task not in h("status") and "遗忘" in forgotten and "撤销" not in forgotten
+        assert "仅有遗忘记录" in h("status")
         edit("retire", task, "--close", "README.md:1", "--summary", record, fail=True)
         same = state.read_bytes()
         edit("retire", task, "--erase")
         assert state.read_bytes() == same
         git("checkout", "-q", "alt")
-        assert "遗忘" not in h("status")
+        other_branch = h("status").split("\n", 1)[1]
+        assert other_branch == before_erase
+        assert all(name not in other_branch for name in (task, record, "仅有遗忘记录", "已登记匿名撤回"))
         edit("save", task, *card, "--reopen", fail=True)
         git("checkout", "-q", "main")
         edit("save", task, *card, fail=True)
