@@ -993,19 +993,19 @@ def main() -> int:
         if args.name:
             return local_status(args.name, data, here)
         print("分支", here["branch"], "文档范围", data["docs"])
-        print("键限32位小写字母数字或连字符，字母开头。维护须带 --base 工作区版本。retire 键 --erase 默认只清独立便笺。未命中不猜删，不拆限制。"
-              "没明确点名整项，绝不能拿带范围的工作代替便笺。未成功不报已删。")
-        print("多项分别写，受托暂记、原号更正或清除优先。业务口述用 save 业务键 --rule 净结果 --asked 指令，不附 --ref。"
-              "同批先托管再新建独立口述判据须加 --new-work 相关工程文件路径。--observed 记工程描述，--inferred 记推断。"
-              "已有判据才可单用 save 原工作键 --reported 备选值，仅备查。")
-        print("用户改口当轮 save 原键 --rule 完整现行判据。缩小范围须写排除项不再办理。若旧候选另有键，"
-              "在选中项加 --supersede 旧键 或先 retire 旧键 --close verbal。仅改开工范围用 --boundary。"
-              "用户仍需二选一时 save 原键 --conflict 待确认问题 --rule 含未变条件的完整底稿。缺件先查，勿当作待选。")
-        print("业务回访用 save 业务键 --record-only --cue 完整观察。明确私人托管才用 save memo数字 --temporary 完整短句。"
-              "清除全程不提对象、细节，不打开正文。明确托管未定位时报告未删，不猜。")
-        print("持续禁阅在已有交接授权内当轮 save 键 --hold verbal --cue 对象 --boundary 范围与期限 --base 工作区版本。"
-              "仅禁一份材料用独立键，不抄正文。无权留存或仅限本次不写。")
         current = {n: c for n, c in data["cards"].items() if c["scene"]["branch"] == here["branch"]}
+        print("写入用 --base 工作区版本。键限32位小写字母数字或连字符，字母开头。"
+              "口述 save 键 --rule 完整现行决定 --asked 指令摘录，不附 --ref。描述、推测不作批准。"
+              "只记观察用 --record-only --cue 事实。持续禁阅用 --hold verbal --cue 对象 --boundary 范围，勿查原件。")
+        if current:
+            print("修订同键，保留未改条件，排除项不留待办。判据最多320字，摘录160字。"
+                  "互斥选项未定加 --conflict 问题，明确裁决后 --settle verbal 配完整 --rule。")
+        if len(current) > 1:
+            print("独立事项分键。另有废止的口述判据，选中项用 --supersede 旧键，或先 retire 旧键 --close verbal。")
+        if any(c.get("rule") for c in current.values()):
+            print("备选用 save 原键 --reported 值。明确采纳才按原键核对并用 --adopt-reported 配 --asked 和 --rule。")
+        print("明确受托才 save memo数字 --temporary 完整短句。更正沿用原编号，先办托管再写业务。"
+              "遗忘不读不提正文，retire 键 --erase 默认只清独立便笺，定位不明不猜删。")
         private_notes.directory(current, data, here)
         if not current:
             print("本分支没有活跃交接，不能推断工作状态。")
