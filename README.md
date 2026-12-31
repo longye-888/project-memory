@@ -71,7 +71,7 @@ codex plugin add project-memory@project-memory-local
 
 ## 技术交流
 
-如果你在使用中遇到问题，或想交流 Skill 开发经验，欢迎用微信扫码加我好友。
+如果你在使用中遇到问题，或想交流插件开发经验，欢迎添加好友～～～～
 
 <img src="docs/wechat.jpg" alt="微信好友二维码" width="280">
 
