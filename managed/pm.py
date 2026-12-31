@@ -151,7 +151,7 @@ def inspect_choice(project: Project, action: str, version: str | None) -> dict:
         "entry": str(installed_gateway() / SCRIPTS / "handoff.py"), **report,
     }
     if action != "status":
-        if action == "adopt-entry":
+        if action == "adopt-entry" and old is not None:
             result.update(action=action, original_gateway=old.gateway)
         identity = [str(home()), project.identity, gateway, asdict(old) if old else None, action,
                     asdict(engine), snapshot, report]
