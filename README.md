@@ -1,8 +1,6 @@
 # Project Memory
 
-**1.12.5** 开发预览，按项目现状精简启动提示，改口时提醒保留仍有效的依据，并修复 Windows 切换 Python 后无法识别原工作树的问题。尚未发布，请勿重新绑定原项目。
-
-**1.12.4** · [下载插件](https://github.com/longye-888/project-memory/releases/tag/1.12.4) · [安装](#安装) · [使用指南](docs/usage.md) · [GPLv3](LICENSE)
+**1.12.5** · [下载插件](https://github.com/longye-888/project-memory/releases/tag/1.12.5) · [安装](#安装) · [使用指南](docs/usage.md) · [GPLv3](LICENSE)
 
 **换个 Codex 会话，说「继续」，接着上次的工作往下做。**
 
@@ -28,10 +26,10 @@ Project Memory 在你的 Git 项目里保存简短的本地交接记录。Codex 
 
 需要支持 `codex plugin` 的 Codex CLI、Git 和 Python 3.10 或更高版本。已在 Windows 上验证。其他平台可参考 [Bash 安装说明](docs/troubleshooting.md#bash-安装)，尚未实机验证。
 
-1. 从[发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.4)下载 `Project-Memory-1.12.4-GPLv3.zip` 和 `SHA256SUMS.txt`，[核对校验值](docs/troubleshooting.md#核对下载文件)后解压到固定位置。已有旧版请先看[迁移说明](docs/troubleshooting.md#升级与回退)。
+1. 从[发布页](https://github.com/longye-888/project-memory/releases/tag/1.12.5)下载 `Project-Memory-1.12.5-GPLv3.zip` 和 `SHA256SUMS.txt`，[核对校验值](docs/troubleshooting.md#核对下载文件)后解压到固定位置。已有旧版请先看[迁移说明](docs/troubleshooting.md#升级与回退)。
 2. 选一种安装方式。同一份 Codex 配置只启用一个入口。
 
-**多个项目或长期维护**　推荐[按项目固定版本](docs/lifecycle.md#首次安装)。一次安装后，新项目使用本机推荐的正式版，已有项目保留原版。每个 Git 工作树可单独升级和回退。已装 1.12.3 固定入口可[直接添加新功能](docs/lifecycle.md#已有固定入口)。
+**多个项目或长期维护**　推荐[按项目固定版本](docs/lifecycle.md#首次安装)。新项目使用本机推荐版，已有项目保留原版，可单独升级和回退。已装 1.12.3 固定入口的用户，请先看[入口迁移](docs/lifecycle.md#已有固定入口)。Windows 更换 Python 后若显示“未固定”，请勿重新绑定。
 
 **所有项目跟随同一版本**　在解压后含 `README.md` 和 `plugin` 的目录打开 PowerShell，运行下面两条命令。第一条末尾的 `.` 代表当前目录。保留这个目录。此方式不提供项目级固定与回退。
 
